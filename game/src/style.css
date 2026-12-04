@@ -1,0 +1,185 @@
+/* Letter Forge look: warm cream paper, dark brown ink, orange ember accent.
+   Everything a player reads is dark on light, letters are big and bold, and the
+   whole first view fits a 1280x720 window with no scrolling. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #fffaf0;
+  color: #2b1a0e;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+#app { max-width: 1180px; margin: 0 auto; padding: 10px 28px 16px; position: relative; }
+[hidden] { display: none !important; }
+
+/* Brand header: one balanced line on every screen. */
+.brand {
+  display: flex; align-items: center; gap: 18px;
+  padding: 6px 2px 10px; border-bottom: 2px solid #f0dfc2;
+}
+.brand-name { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #c24e00; }
+.brand-flame { color: #ff7a2f; font-size: 16px; }
+.brand-seed { margin-left: auto; font-size: 15px; font-weight: 700; color: #6b4a2a; }
+.sound-button {
+  background: #fff; color: #2b1a0e; border: 2px solid #d9c49a; border-radius: 999px;
+  padding: 4px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.sound-button:hover { border-color: #ff7a2f; }
+.brand-best { font-size: 15px; font-weight: 700; color: #6b4a2a; }
+
+.screen { position: relative; }
+.game-title {
+  font-size: 44px; line-height: 1.05; margin: 14px 0 4px; color: #c24e00;
+  font-weight: 900; letter-spacing: 0.5px;
+}
+.tagline { font-size: 19px; margin: 0 0 12px; color: #5a3d24; }
+.panel {
+  background: #fff; border: 2px solid #ecd9b4; border-radius: 16px;
+  box-shadow: 0 3px 0 rgba(120, 72, 20, 0.08); padding: 14px 18px;
+}
+.panel-title {
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+  color: #8a5a22; margin: 0 0 8px;
+}
+.rules { margin: 0; padding-left: 22px; }
+.rules li { margin-bottom: 5px; }
+.rules li::marker { font-weight: 700; color: #c24e00; }
+.controls { margin: 10px 0 0; font-size: 15px; color: #6b4a2a; }
+
+.primary-button {
+  background: #ff7a2f; color: #2b1a0e; border: none; border-radius: 12px;
+  font: inherit; font-size: 21px; font-weight: 900; padding: 12px 30px; cursor: pointer;
+  box-shadow: 0 4px 0 #d95f16;
+}
+.primary-button:hover { background: #ff8c46; }
+.primary-button:active { transform: translateY(3px); box-shadow: 0 1px 0 #d95f16; }
+.small-button {
+  background: #fff; color: #2b1a0e; border: 2px solid #d9c49a; border-radius: 10px;
+  font: inherit; font-size: 15px; font-weight: 700; padding: 8px 14px; cursor: pointer;
+}
+.small-button:hover:not(:disabled) { border-color: #ff7a2f; }
+.small-button:disabled { opacity: 0.45; cursor: default; }
+
+.start-form { margin: 16px 0 6px; }
+.best-line { margin: 4px 0 0; color: #6b4a2a; font-size: 15px; }
+
+/* Play screen. */
+.play-top { display: flex; gap: 24px; align-items: flex-end; margin-top: 6px; }
+.timer-wrap { flex: 1; }
+.timer-label, .score-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8a5a22; font-weight: 700; }
+.timer-value { font-size: 36px; font-weight: 900; line-height: 1; color: #2b1a0e; }
+.timer-bar { height: 12px; background: #f0e2c8; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.timer-fill { height: 100%; width: 100%; background: #ff7a2f; border-radius: 999px; transition: width 0.2s linear; }
+.timer-fill.amber { background: #f5a623; }
+.timer-fill.red { background: #c62828; }
+.timer-bar.danger { animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(198, 40, 40, 0); } }
+.score-wrap { text-align: right; min-width: 260px; }
+.score-value { font-size: 36px; font-weight: 900; line-height: 1; color: #c24e00; }
+.combo-line { font-size: 16px; font-weight: 700; color: #6b4a2a; min-height: 22px; }
+.combo-flame { color: #ff7a2f; }
+
+/* Play screen: two columns under the timer — wheel left, found words right. */
+.play-main { display: flex; gap: 28px; margin-top: 2px; }
+.play-left { flex: 0 0 470px; }
+.play-right { flex: 1; min-width: 0; }
+
+.tiles { display: flex; gap: 10px; justify-content: center; margin: 10px 0 6px; }
+
+/* Letter wheel: one tile in the centre, six in a ring. The SVG sits under the
+   tiles and draws the orange drag line through the selected letters. */
+.wheel { position: relative; margin: 2px auto 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wheel-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.drag-line { fill: none; stroke: #ff7a2f; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+.drag-dot { fill: #ff7a2f; }
+.tile {
+  position: absolute; width: 60px; height: 60px; background: #fff; border: 2px solid #d9c49a; border-radius: 50%;
+  font: inherit; font-size: 31px; font-weight: 900; color: #2b1a0e; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(120, 72, 20, 0.12); touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.tile:hover { border-color: #ff7a2f; }
+.tile.used { background: #ffe9c9; border-color: #ff7a2f; }
+.tile.selected { background: #ff7a2f; border-color: #d95f16; color: #fff; box-shadow: 0 3px 0 #d95f16; }
+
+.current-row { display: flex; align-items: center; gap: 12px; justify-content: center; margin-bottom: 8px; }
+.current-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8a5a22; font-weight: 700; }
+.current-word { font-size: 28px; font-weight: 900; letter-spacing: 8px; min-width: 260px; text-align: center; color: #2b1a0e; }
+.guess-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
+.word-input {
+  width: 300px; padding: 10px 14px; font: inherit; font-size: 20px; font-weight: 900;
+  letter-spacing: 6px; text-transform: uppercase; text-align: center;
+  border: 2px solid #d9c49a; border-radius: 12px; background: #fff; color: #2b1a0e; outline: none;
+}
+.word-input:focus { border-color: #ff7a2f; }
+.guess-button { font-size: 19px; padding: 10px 26px; }
+
+.feedback { min-height: 22px; text-align: center; font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+.feedback.good { color: #1e7d32; }
+.feedback.bad { color: #c62828; }
+.feedback.info { color: #6b4a2a; }
+
+.tool-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 4px; }
+.found-panel { max-height: 320px; overflow: hidden; }
+.found-title { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #8a5a22; font-weight: 700; margin-bottom: 4px; }
+.found-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.found-list li { font-size: 16px; }
+.found-word { font-weight: 900; letter-spacing: 1px; }
+.found-empty { color: #8a7a5f; }
+.stats-row { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; color: #6b4a2a; font-size: 15px; font-weight: 700; }
+
+/* Hunt target banner: the goal on this rack. Gold until found, green after. */
+.target-banner {
+  margin-top: 6px; padding: 5px 12px; text-align: center;
+  background: #ffe9a8; border: 2px solid #f5a623; border-radius: 10px;
+  font-size: 16px; font-weight: 900; color: #7a4a00;
+}
+.target-banner.done { background: #e6f4ea; border-color: #1e7d32; color: #1e7d32; }
+
+/* End screen. */
+.end-score { font-size: 26px; margin: 6px 0 10px; }
+.end-score-value { color: #c24e00; font-weight: 900; font-size: 34px; }
+.end-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+.end-stat { background: #fff; border: 2px solid #ecd9b4; border-radius: 12px; padding: 10px 12px; }
+.end-stat-label { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #8a5a22; font-weight: 700; }
+.end-stat-value { font-size: 19px; font-weight: 900; }
+.end-top { margin-bottom: 16px; }
+
+/* Floating embers on the title screen, confetti on the end screen. Pure CSS,
+   started mid-flight so they show even in a still screenshot. */
+.particles, .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.particle {
+  position: absolute; bottom: 0; width: 8px; height: 8px; border-radius: 50%;
+  background: #ffb25e; opacity: 0.7; animation: rise 7s linear infinite;
+}
+.particle.p1 { left: 6%; animation-delay: -1s; }
+.particle.p2 { left: 14%; animation-delay: -3.5s; width: 6px; height: 6px; }
+.particle.p3 { left: 23%; animation-delay: -5s; }
+.particle.p4 { left: 31%; animation-delay: -2s; width: 5px; height: 5px; }
+.particle.p5 { left: 42%; animation-delay: -6s; }
+.particle.p6 { left: 51%; animation-delay: -0.5s; width: 6px; height: 6px; }
+.particle.p7 { left: 60%; animation-delay: -4s; }
+.particle.p8 { left: 68%; animation-delay: -2.5s; width: 5px; height: 5px; }
+.particle.p9 { left: 76%; animation-delay: -5.5s; }
+.particle.p10 { left: 84%; animation-delay: -1.5s; width: 6px; height: 6px; }
+.particle.p11 { left: 91%; animation-delay: -4.5s; }
+.particle.p12 { left: 97%; animation-delay: -3s; width: 5px; height: 5px; }
+@keyframes rise {
+  from { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.8; }
+  to { transform: translateY(-560px); opacity: 0; }
+}
+.confetto {
+  position: absolute; top: -12px; width: 10px; height: 14px;
+  animation: fall 5s linear infinite;
+}
+.confetto.c1 { left: 5%; background: #ff7a2f; animation-delay: -0.5s; }
+.confetto.c2 { left: 18%; background: #1e7d32; animation-delay: -2s; }
+.confetto.c3 { left: 33%; background: #ffc53d; animation-delay: -3.5s; }
+.confetto.c4 { left: 49%; background: #c24e00; animation-delay: -1s; }
+.confetto.c5 { left: 66%; background: #2b7de0; animation-delay: -4s; }
+.confetto.c6 { left: 83%; background: #ff7a2f; animation-delay: -2.5s; }
+@keyframes fall {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(560px) rotate(540deg); }
+}
